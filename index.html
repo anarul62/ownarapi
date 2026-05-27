@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>OWNER SAKIB</title>
+    <!-- Google Fonts for Premium Look -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000000;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* ========== CINEMATIC 3D BACKGROUND ========== */
+        #login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at 50% 30%, #0a0a1a 0%, #000000 100%);
+            z-index: 1000;
+            overflow: hidden;
+            perspective: 1200px;
+        }
+
+        /* Animated volumetric light rays (cinematic) */
+        #login-overlay::before {
+            content: "";
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: radial-gradient(ellipse at 30% 40%, rgba(80, 60, 255, 0.08) 0%, rgba(0,0,0,0) 60%);
+            animation: slowDrift 18s infinite alternate ease-in-out;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        #login-overlay::after {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0,255,255,0.02) 0px, rgba(0,255,255,0.02) 2px, transparent 2px, transparent 8px);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        @keyframes slowDrift {
+            0% { transform: translate(-5%, -5%) rotate(0deg); opacity: 0.6; }
+            100% { transform: translate(5%, 5%) rotate(3deg); opacity: 1; }
+        }
+
+        /* 3D floating particles with depth */
+        .particle-3d {
+            position: absolute;
+            background: radial-gradient(circle, #fff, transparent);
+            border-radius: 50%;
+            pointer-events: none;
+            filter: blur(1px);
+            animation: floatCinematic 8s infinite ease-in-out;
+            z-index: 0;
+            will-change: transform;
+        }
+
+        @keyframes floatCinematic {
+            0% { transform: translate3d(0, 100vh, 0) scale(0.2); opacity: 0; }
+            20% { opacity: 0.9; }
+            80% { opacity: 0.7; }
+            100% { transform: translate3d(var(--x, 40px), -20vh, 200px) scale(1.2); opacity: 0; }
+        }
+
+        /* ========== PREMIUM 3D GLASS CARD ========== */
+        .login-box {
+            position: relative;
+            width: 420px;
+            max-width: 90%;
+            background: rgba(12, 12, 20, 0.65);
+            backdrop-filter: blur(16px) saturate(180%);
+            border-radius: 56px;
+            padding: 36px 28px 44px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            z-index: 20;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 25px 45px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05) inset, 0 0 30px rgba(0,255,255,0.2);
+            transform-style: preserve-3d;
+            transform: rotateX(0deg) rotateY(0deg) translateZ(20px);
+        }
+
+        /* RGB animated neon aura */
+        .login-box::before {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            border-radius: 58px;
+            background: linear-gradient(90deg, #ff0040, #ffaa00, #00ffaa, #00aaff, #ff00cc, #ff0040);
+            background-size: 300% 300%;
+            z-index: -1;
+            filter: blur(18px);
+            opacity: 0.5;
+            animation: rgbFlow 5s linear infinite;
+        }
+
+        @keyframes rgbFlow {
+            0% { background-position: 0% 50%; opacity: 0.5; }
+            50% { background-position: 100% 50%; opacity: 0.9; }
+            100% { background-position: 0% 50%; opacity: 0.5; }
+        }
+
+        /* ========== BIG SPINNING LOGO CONTAINER (ENLARGED + ROTATION) ========== */
+        .logo-3d-container {
+            perspective: 500px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .logo-wrapper {
+            display: inline-block;
+            transform-style: preserve-3d;
+            transition: transform 0.3s ease;
+            /* removed subtleLevitate to avoid conflict with spin, but we add spin directly on image */
+        }
+
+        /* ENLARGED LOGO - BIGGER SIZE (was 150px, now 220px desktop) */
+        .logo {
+            width: 220px;
+            height: 220px;
+            object-fit: contain;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(20,20,40,0.8), rgba(0,0,0,0.3));
+            padding: 12px;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.8), 0 0 0 6px rgba(255,255,255,0.2), 0 0 0 12px rgba(0,255,255,0.3);
+            transition: all 0.4s;
+            filter: drop-shadow(0 0 25px rgba(0,255,255,0.7));
+            animation: spinLogo 10s infinite linear, logoGlowPulse 3s infinite alternate;
+            /* SPINNING ANIMATION (gurbe) */
+        }
+
+        /* Continuous 360° rotation - smooth cinematic spin */
+        @keyframes spinLogo {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Enhanced glow pulse while spinning */
+        @keyframes logoGlowPulse {
+            0% { filter: drop-shadow(0 0 8px rgba(0,255,255,0.6)); box-shadow: 0 0 0 6px rgba(255,255,255,0.2), 0 0 0 12px rgba(0,200,255,0.4); }
+            100% { filter: drop-shadow(0 0 35px rgba(0,255,255,1)); box-shadow: 0 0 0 8px rgba(255,255,255,0.5), 0 0 0 18px rgba(0,200,255,0.7); }
+        }
+
+        /* 3D rotating ring around logo (also enlarged) */
+        .logo-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 250px;
+            height: 250px;
+            margin-left: -125px;
+            margin-top: -125px;
+            border-radius: 50%;
+            border: 2px dashed rgba(0, 255, 255, 0.8);
+            animation: spinRing 12s linear infinite reverse;
+            pointer-events: none;
+            box-shadow: 0 0 20px cyan;
+        }
+
+        @keyframes spinRing {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* premium divider */
+        .premium-divider {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, cyan, magenta, gold, transparent);
+            margin: 22px 0 20px;
+            border-radius: 4px;
+        }
+
+        /* 3D floating text & inputs */
+        .glow-label {
+            display: block;
+            font-size: 13px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: rgba(220, 240, 255, 0.9);
+            margin-bottom: 12px;
+            font-weight: 600;
+            text-shadow: 0 0 8px rgba(0,255,255,0.6);
+        }
+
+        .premium-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.65);
+            border: 1px solid rgba(0, 255, 255, 0.5);
+            padding: 14px 20px;
+            border-radius: 60px;
+            color: white;
+            font-size: 16px;
+            font-weight: 500;
+            text-align: center;
+            transition: all 0.25s;
+            outline: none;
+            backdrop-filter: blur(4px);
+            letter-spacing: 1px;
+        }
+
+        .premium-input:focus {
+            border-color: #0ff;
+            box-shadow: 0 0 22px rgba(0,255,255,0.6);
+            background: rgba(0,0,0,0.85);
+            transform: scale(1.02);
+        }
+
+        .premium-input::placeholder {
+            color: #88aaff;
+            font-weight: 300;
+            font-size: 14px;
+        }
+
+        /* 3D CINEMATIC BUTTON */
+        .cinematic-btn {
+            width: 100%;
+            background: linear-gradient(135deg, rgba(0, 150, 255, 0.25), rgba(255, 0, 150, 0.25));
+            border: 1px solid rgba(0, 255, 255, 0.8);
+            padding: 14px 0;
+            border-radius: 60px;
+            font-weight: 800;
+            font-size: 16px;
+            letter-spacing: 4px;
+            color: white;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 14px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.5), 0 0 12px rgba(0,255,255,0.4);
+            transform: translateY(0);
+        }
+
+        .cinematic-btn:hover {
+            transform: translateY(-4px) scale(1.02);
+            background: linear-gradient(135deg, rgba(0, 200, 255, 0.4), rgba(255, 50, 200, 0.4));
+            border-color: cyan;
+            box-shadow: 0 16px 28px rgba(0,0,0,0.6), 0 0 28px cyan;
+            letter-spacing: 5px;
+        }
+
+        /* Premium dual site buttons (3D glass style) */
+        .site-links-premium {
+            display: flex;
+            gap: 18px;
+            margin-top: 10px;
+        }
+
+        .site-3d-btn {
+            flex: 1;
+            background: rgba(20, 25, 40, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 50px;
+            padding: 12px 6px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #ccddff;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: all 0.25s;
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+        }
+
+        .site-3d-btn:hover {
+            background: rgba(0, 200, 255, 0.25);
+            border-color: #0ff;
+            color: white;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 22px rgba(0,0,0,0.3), 0 0 16px cyan;
+        }
+
+        /* iframe fullscreen premium */
+        #content-frame {
+            display: none;
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #000;
+        }
+
+        /* cinematic letterbox effect */
+        .cinematic-lens {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 998;
+            background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.75) 100%);
+            mix-blend-mode: multiply;
+        }
+
+        /* responsive: logo size scales but still BIG */
+        @media (max-width: 600px) {
+            .logo { width: 170px; height: 170px; }
+            .logo-ring { width: 200px; height: 200px; margin-left: -100px; margin-top: -100px; }
+            .login-box { padding: 28px 20px 34px; width: 90%; }
+            .cinematic-btn { font-size: 14px; padding: 12px 0; }
+            .glow-label { font-size: 11px; letter-spacing: 3px; }
+        }
+        
+        /* additional small devices */
+        @media (max-width: 480px) {
+            .logo { width: 150px; height: 150px; }
+            .logo-ring { width: 180px; height: 180px; margin-left: -90px; margin-top: -90px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="login-overlay">
+    <!-- 3D floating cinematic particles -->
+    <div class="cinematic-lens"></div>
+    <div class="login-box" id="loginCard">
+        <!-- 3D rotating ring behind logo (enlarged) -->
+        <div class="logo-ring"></div>
+        
+        <div class="logo-3d-container">
+            <div class="logo-wrapper">
+                <!-- YOUR LOGO IMAGE - ENLARGED AND SPINNING (gurbe) -->
+                <img src="https://files.catbox.moe/cvwzb8.png" class="logo" alt="3D Spinning Logo">
+            </div>
+        </div>
+        
+        <div class="premium-divider"></div>
+        
+        <div class="glow-label">✦ ENTER SECRET CIPHER ✦</div>
+        <input type="password" id="pass" class="premium-input" placeholder="••••••••" autocomplete="off" onkeypress="if(event.key==='Enter')checkAuth()">
+        
+        <button class="cinematic-btn" onclick="checkAuth()">⚡ UNLOCK PORTAL ⚡</button>
+        
+        <div class="site-links-premium">
+            <div class="site-3d-btn" onclick="loadSite('https://dkwin9.com/#/register?invitationCode=18325110422')">🎰 DKWIN</div>
+            <div class="site-3d-btn" onclick="loadSite('https://dkwin9.com/#/register?invitationCode=18325110422')">💎 BD WIN 24</div>
+        </div>
+        <div style="margin-top: 18px; font-size: 9px; opacity: 0.5; color: #ccf;">🌀 cinematic 3D | spinning logo 🌀</div>
+    </div>
+</div>
+
+<iframe id="content-frame" title="Cinematic Portal" allow="fullscreen"></iframe>
+
+<script>
+    // ========== CINEMATIC 3D PARTICLE SYSTEM (Depth & Volume) ==========
+    function initCinematicParticles() {
+        const overlay = document.getElementById('login-overlay');
+        const particleCount = 130;
+        const colors = ['#ff3366', '#33ffcc', '#ffaa33', '#aa44ff', '#33aaff', '#ff55dd'];
+        
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle-3d');
+            const size = 2 + Math.random() * 9;
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+            particle.style.left = Math.random() * 100 + '%';
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            particle.style.background = `radial-gradient(circle, ${randomColor}, transparent)`;
+            particle.style.opacity = 0.4 + Math.random() * 0.6;
+            const driftX = (Math.random() - 0.5) * 100;
+            particle.style.setProperty('--x', driftX + 'px');
+            const duration = 5 + Math.random() * 14;
+            particle.style.animationDuration = duration + 's';
+            particle.style.animationDelay = Math.random() * 8 + 's';
+            particle.style.filter = `blur(${Math.random() * 2.5}px)`;
+            overlay.appendChild(particle);
+        }
+    }
+    
+    // 3D TILT EFFECT FOR THE LOGIN CARD (CINEMATIC INTERACTION)
+    const card = document.getElementById('loginCard');
+    const overlayDiv = document.getElementById('login-overlay');
+    
+    function handleTilt(e) {
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const mouseX = e.clientX - centerX;
+        const mouseY = e.clientY - centerY;
+        const rotateY = (mouseX / (rect.width / 2)) * 8;
+        const rotateX = -(mouseY / (rect.height / 2)) * 8;
+        card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(25px)`;
+        // subtle effect on logo wrapper (optional, not interfering with spin)
+        const logoWrap = document.querySelector('.logo-wrapper');
+        if (logoWrap) {
+            logoWrap.style.transform = `rotateX(${rotateX * 0.3}deg) rotateY(${rotateY * 0.3}deg)`;
+        }
+    }
+    
+    function resetTilt() {
+        if (card) {
+            card.style.transform = `rotateX(0deg) rotateY(0deg) translateZ(20px)`;
+        }
+        const logoWrap = document.querySelector('.logo-wrapper');
+        if (logoWrap) logoWrap.style.transform = '';
+    }
+    
+    if (overlayDiv) {
+        overlayDiv.addEventListener('mousemove', handleTilt);
+        overlayDiv.addEventListener('mouseleave', resetTilt);
+    }
+    
+    // CINEMATIC SCAN LIGHT (GLASS REFLECTION)
+    function addCinematicBeam() {
+        const beam = document.createElement('div');
+        beam.style.position = 'fixed';
+        beam.style.top = 0;
+        beam.style.left = '-100%';
+        beam.style.width = '70%';
+        beam.style.height = '100%';
+        beam.style.background = 'linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent)';
+        beam.style.transform = 'skewX(-20deg)';
+        beam.style.pointerEvents = 'none';
+        beam.style.zIndex = '999';
+        beam.style.animation = 'beamSweep 9s infinite ease-in-out';
+        document.body.appendChild(beam);
+        
+        const style = document.createElement('style');
+        style.innerHTML = `@keyframes beamSweep { 0% { left: -100%; opacity: 0; } 20% { opacity: 0.6; } 40% { left: 150%; opacity: 0; } 100% { left: 150%; opacity: 0; } }`;
+        document.head.appendChild(style);
+    }
+    
+    // invoke cinematic flair
+    initCinematicParticles();
+    addCinematicBeam();
+    
+    // Additional 3D floating aura around the container (cinematic glow)
+    const createOrbGlow = () => {
+        const glowOrb = document.createElement('div');
+        glowOrb.style.position = 'absolute';
+        glowOrb.style.width = '380px';
+        glowOrb.style.height = '380px';
+        glowOrb.style.background = 'radial-gradient(circle, rgba(0,255,255,0.15), transparent 70%)';
+        glowOrb.style.borderRadius = '50%';
+        glowOrb.style.bottom = '-120px';
+        glowOrb.style.right = '-100px';
+        glowOrb.style.filter = 'blur(45px)';
+        glowOrb.style.pointerEvents = 'none';
+        glowOrb.style.zIndex = '5';
+        glowOrb.style.animation = 'floatGlow 14s infinite alternate';
+        const overlayDivLocal = document.getElementById('login-overlay');
+        if(overlayDivLocal) overlayDivLocal.appendChild(glowOrb);
+        
+        const styleGlow = document.createElement('style');
+        styleGlow.innerHTML = `@keyframes floatGlow { 0% { transform: translate(0,0) scale(1); opacity: 0.4; } 100% { transform: translate(-50px, -50px) scale(1.4); opacity: 0.9; } }`;
+        document.head.appendChild(styleGlow);
+    };
+    createOrbGlow();
+    
+    // ========== AUTHENTICATION LOGIC (PRESERVED & ENHANCED) ==========
+    function checkAuth() {
+        let password = document.getElementById('pass').value;
+        const targetUrl = "https://master-bot-free-hack.hgzyapps9.online/api.php";
+        
+        if (password === "vip7799") {
+            loadSite(targetUrl);
+        } else {
+            let msg = encodeURIComponent("❤️‍🔥 ACCESS DENIED | OWNER SAKIB | SPINNING REALM ❤️‍🔥");
+            window.location.href = "https://t.me/?text=" + msg;
+        }
+    }
+    
+    function loadSite(url) {
+        const loginOverlay = document.getElementById('login-overlay');
+        const iframe = document.getElementById('content-frame');
+        
+        if (loginOverlay) {
+            loginOverlay.style.transition = "opacity 0.7s cubic-bezier(0.2, 0.9, 0.4, 1.1), visibility 0s";
+            loginOverlay.style.opacity = "0";
+            setTimeout(() => {
+                loginOverlay.style.display = "none";
+            }, 700);
+        }
+        
+        iframe.style.display = "block";
+        iframe.style.opacity = "0";
+        iframe.src = url;
+        setTimeout(() => {
+            iframe.style.transition = "opacity 0.9s ease";
+            iframe.style.opacity = "1";
+        }, 150);
+        
+        document.body.style.background = "#000";
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        const inputField = document.getElementById('pass');
+        if (inputField) {
+            inputField.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    checkAuth();
+                }
+            });
+        }
+    });
+    
+    // Add depth vignette for cinematic feel
+    const createDepthVignette = () => {
+        const vignette = document.createElement('div');
+        vignette.style.position = 'fixed';
+        vignette.style.top = 0;
+        vignette.style.left = 0;
+        vignette.style.width = '100%';
+        vignette.style.height = '100%';
+        vignette.style.boxShadow = 'inset 0 0 150px rgba(0,0,0,0.8), inset 0 0 40px rgba(0,255,255,0.2)';
+        vignette.style.pointerEvents = 'none';
+        vignette.style.zIndex = '997';
+        document.body.appendChild(vignette);
+    };
+    createDepthVignette();
+    
+    // Enhance spinning logo with extra 3D hover effect (stops spinning on hover? no, keep spinning, but add scale)
+    const styleEnhance = document.createElement('style');
+    styleEnhance.innerHTML = `
+        .logo:hover {
+            animation: spinLogo 10s infinite linear, logoGlowPulse 3s infinite alternate;
+            transform: scale(1.02);
+            transition: transform 0.2s;
+        }
+        .login-box {
+            transition: transform 0.2s ease-out, box-shadow 0.3s;
+        }
+        /* cinematic grain overlay */
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJmIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjUiIG51bU9jdGF2ZXM9IjMiLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjZikiIG9wYWNpdHk9IjAuMDgiLz48L3N2Zz4=');
+            background-repeat: repeat;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.15;
+            mix-blend-mode: overlay;
+        }
+        /* extra reflection shine on spinning logo */
+        .logo {
+            backface-visibility: hidden;
+            transform-style: preserve-3d;
+        }
+    `;
+    document.head.appendChild(styleEnhance);
+    
+    // mouse tracking neon orb for immersive background
+    const ambientLight = document.createElement('div');
+    ambientLight.style.position = 'fixed';
+    ambientLight.style.width = '500px';
+    ambientLight.style.height = '500px';
+    ambientLight.style.background = 'radial-gradient(circle, rgba(0, 200, 255, 0.12), transparent 70%)';
+    ambientLight.style.borderRadius = '50%';
+    ambientLight.style.filter = 'blur(65px)';
+    ambientLight.style.pointerEvents = 'none';
+    ambientLight.style.zIndex = '3';
+    ambientLight.style.transition = 'transform 0.08s linear';
+    document.body.appendChild(ambientLight);
+    
+    document.addEventListener('mousemove', (e) => {
+        if (document.getElementById('login-overlay') && document.getElementById('login-overlay').style.display !== 'none') {
+            const x = e.clientX;
+            const y = e.clientY;
+            ambientLight.style.transform = `translate(${x - 250}px, ${y - 250}px)`;
+        }
+    });
+    
+    // extra 3D depth for logo text
+    const labels = document.querySelectorAll('.glow-label');
+    labels.forEach(label => {
+        label.style.textShadow = "0 0 8px cyan, 0 2px 6px black";
+    });
+    
+    // Resize event to keep iframe full
+    window.addEventListener('resize', () => {
+        const iframe = document.getElementById('content-frame');
+        if (iframe && iframe.style.display === 'block') {
+            iframe.style.width = '100%';
+            iframe.style.height = '100%';
+        }
+    });
+    
+    console.log("🔥 CINEMATIC 3D | LOGO ENLARGED + SPINNING (GURBE) | PREMIUM UI ACTIVE");
+</script>
+</body>
+</html>
